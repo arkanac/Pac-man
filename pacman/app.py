@@ -52,7 +52,7 @@ def run(config_path: str) -> None:
         while accumulator >= turn_duration and running:
             accumulator -= turn_duration
             game.turn()
-            if game.state is not GameState.PLAYING:
+            if game.state in (GameState.GAME_OVER, GameState.VICTORY):
                 running = False
         renderer.draw(accumulator / turn_duration)
         elapsed = time.perf_counter() - start
