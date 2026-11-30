@@ -48,7 +48,7 @@ class PrototypeRendering():
         self.maze_img: pygame.Surface
         self.game = game
         self.player = self.game.player
-        self.edge = 100
+        self.edge = 80
 
     def _screen_pos(self, entity: Entity, t: float) -> tuple[int, int]:
         """Pixel position of an entity, sliding from its previous cell."""
@@ -58,30 +58,22 @@ class PrototypeRendering():
 
     def draw_pacman(self, t: float) -> None:
         """Draw Pac-Man facing its direction, at its sliding position."""
-        sprites = {
-            Direction.N: "pacman_up",
-            Direction.S: "pacman_down",
-            Direction.E: "pacman_right",
-            Direction.W: "pacman_left",
-        }
-        direction = self.game.player.current_direction
-        name = sprites[direction] if direction else "pacman_right"
-        self.sp.spawn_pacman(self.entities, name, 1,
-                             self._screen_pos(self.game.player, t))
+        direction = self.game.player.next_direction
+        self.sp.spawn_pacman(self.entities, self._screen_pos(self.game.player, t), direction)
 
     def draw_pacgum(self):
         pacgums = self.game.level.pacgums
 
         for pacgum in pacgums:
             x, y = pacgum
-            self.sp.spawn_sprite(self.entities, "pacgum", (x*self.edge, y*self.edge))
+            self.sp.spawn_sprite(self.entities, "pacgum", (x*self.edge, y*self.edge), None)
 
     def draw_super_pacgums(self):
         super_pacgum = self.game.level.super_pacgums
 
         for sp in super_pacgum:
             x, y = sp
-            self.sp.spawn_sprite(self.entities, "super_pacgum", (x*self.edge, y*self.edge))
+            self.sp.spawn_sprite(self.entities, "super_pacgum", (x*self.edge, y*self.edge), None)
 
     def draw_entities(self, t: float) -> None:
         """Draw each ghost with its own sprite and state."""
@@ -92,13 +84,13 @@ class PrototypeRendering():
             return
         for ghost in self.game.ghosts:
             if ghost.state is GhostState.EATEN:
-                continue
+                name = "eyes"
             if ghost.state is GhostState.EDIBLE:
                 name = "blue"
-            else:
+            if ghost.state is GhostState.NORMAL:
                 name = type(ghost).__name__.lower()
             self.sp.spawn_sprite(self.entities, name,
-                                 self._screen_pos(ghost, t))
+                                 self._screen_pos(ghost, t), ghost.current_direction)
 
     def hud(self):
         self.sp.write_nbr(self.entities, (0, 0), str(self.game.score))
@@ -127,8 +119,8 @@ class PrototypeRendering():
         self.maze_file = self.game.level.grid
         self.engine = Renderer(self.width, self. height)
         self.sp = draw_sprites.HandleSprite(
-            self.engine.x_padding, self.engine.y_padding)
-        self.maze = maze_draw.MazeDrawing(self.engine, self.maze_img)
+            self.engine.x_padding, self.engine.y_padding, self.edge)
+        self.maze = maze_draw.MazeDrawing(self.engine, self.maze_img, self.edge)
         self.maze.draw_maze(self.game.level.grid)
         self.engine.pixels = None
         self.entities = mlx_wrapper.new_image(
