@@ -1,9 +1,9 @@
 
 
 class MazeDrawing():
-    def __init__(self, engine, maze_img):
+    def __init__(self, engine, maze_img, edge):
         """Maze color, cell_size, line_thickness"""
-        self.edge_size = 100
+        self.edge_size = edge
         self.edge_color: int = 0x2121DE
         self.line_thickness = 6
         self.engine = engine
