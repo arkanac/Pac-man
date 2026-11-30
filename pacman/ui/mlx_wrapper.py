@@ -1,7 +1,7 @@
 import pygame
 import numpy as np
 from typing import Any
-# from ..errors import ViewError
+#from    errors import ViewError
 from pathlib import Path
 
 

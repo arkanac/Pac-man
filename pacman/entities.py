@@ -91,10 +91,9 @@ class Player(Entity):
         self.next_direction = None
 
     def lose_life(self) -> None:
-        """Remove one life (never below zero) and respawn."""
+        """Remove one life (never below zero)."""
         if self.lives > 0:
             self.lives -= 1
-        self.respawn()
 
     def add_life(self) -> None:
         """Cheat: give Pac-Man one extra life."""

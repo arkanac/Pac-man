@@ -7,9 +7,10 @@ from enum import Enum, unique
 
 TURN_PER_SECOND = 4
 FRIGHTEN_TURN = 6 * TURN_PER_SECOND
+DEATH_TURNS = TURN_PER_SECOND
 MIN_LEVELS = 10
 
- 
+
 @unique
 class GameState(Enum):
     """The three possible states of the game."""
@@ -17,6 +18,7 @@ class GameState(Enum):
     PLAYING = 1
     GAME_OVER = 2
     VICTORY = 3
+    DYING = 4
 
 
 class Game:
@@ -36,6 +38,7 @@ class Game:
         self.time_left = self.level.max_time * TURN_PER_SECOND
         self.cheats = Cheat()
         self.state = GameState.PLAYING
+        self.death_timer = 0
 
     def next_level(self) -> None:
         """Load the next level and reset the timer, player and ghosts."""
@@ -60,18 +63,22 @@ class Game:
 
     def turn(self) -> None:
         """Play one turn: move, eat, move ghosts, check collisions, tick."""
-        
+        if self.state is GameState.DYING:
+            self._update_death()
+            return
         if self.state is not GameState.PLAYING:
             return
         self._apply_always_edible()
         self._player_step()
         for ghost in self.ghosts:
-            if not self.player.is_dead():
+            if self.state is GameState.PLAYING:
                 if self.cheats.freeze:
                     ghost.prev_position()
                 else:
                     ghost.move()
                 self.check_collision()
+            else:
+                ghost.prev_position()
         self._apply_always_edible()
         if not self.cheats.freeze:
             self.time_left -= 1
@@ -86,13 +93,34 @@ class Game:
                 if ghost.state == GhostState.NORMAL:
                     if self.cheats.invincible:
                         continue
-                    self.player.lose_life()
-                    for gh in self.ghosts:
-                        gh.respawn()
+                    self._kill_player()
                     return
                 elif ghost.state == GhostState.EDIBLE:
                     self.score += self.rules.point_per_ghost
                     ghost.state = GhostState.EATEN
+
+    def _kill_player(self) -> None:
+        """Lose a life and start the death pause."""
+        self.player.lose_life()
+        self.state = GameState.DYING
+        self.death_timer = DEATH_TURNS
+
+    def _update_death(self) -> None:
+        """Freeze everybody, count down, then respawn or end the game."""
+        self.player.prev_position()
+        for ghost in self.ghosts:
+            ghost.prev_position()
+        self.death_timer -= 1
+        if self.death_timer > 0:
+            return
+        if self.player.is_dead():
+            self.state = GameState.GAME_OVER
+            return
+        self.player.respawn()
+        for ghost in self.ghosts:
+            ghost.respawn()
+        self.time_left = self.level.max_time * TURN_PER_SECOND
+        self.state = GameState.PLAYING
 
     def win(self) -> bool:
         """Return True when no pacgum nor super-pacgum is left."""
@@ -114,7 +142,9 @@ class Game:
         return self.time_left <= 0
 
     def check_game_state(self) -> None:
-        """Update the game state: next level, victory or game over."""
+        """Update the game state: next level, victory or death pause."""
+        if self.state is not GameState.PLAYING:
+            return
         if self.win():
             if self.is_last_level():
                 self.state = GameState.VICTORY
@@ -122,12 +152,7 @@ class Game:
                 self.next_level()
             return
         if self.time_up():
-            self.player.lose_life()
-            for ghost in self.ghosts:
-                ghost.respawn()
-            self.time_left = self.level.max_time * TURN_PER_SECOND
-        if self.player.is_dead():
-            self.state = GameState.GAME_OVER
+            self._kill_player()
 
     def _apply_always_edible(self) -> None:
         """Cheat: keep every ghost edible."""
