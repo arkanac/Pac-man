@@ -4,11 +4,11 @@ import os
 from pacman.maze import Direction
 import time
 
+
 class HandleSprite():
     def __init__(self, padding_x: int, padding_y: int, edge_size: int):
-        blueghost_path = "pacman/ui/sprites/blue_ghost.png"
         dot_path = "pacman/ui/sprites/dot.png"
-        super_dot_path = "pacman/ui/sprites/strawberry.png"
+        super_dot_path = "pacman/ui/sprites/sp_pacgum.png"
 
         self.blinky = self.load_folder_sprite("pacman/ui/sprites/blinky")
         self.clyde = self.load_folder_sprite("pacman/ui/sprites/clyde")
@@ -17,7 +17,8 @@ class HandleSprite():
 
         self.pacman = self.load_folder_sprite("pacman/ui/sprites/pacman_assets")
 
-        self.blue_ghost = self.load_folder_sprite("pacman/ui/sprites/frightened")
+        self.blue_ghost = self.load_folder_sprite(
+            "pacman/ui/sprites/frightened")
 
         self.eyes = self.load_folder_sprite("pacman/ui/sprites/eyes")
 
@@ -30,6 +31,9 @@ class HandleSprite():
         self.edge_size = edge_size
         self.line_thickness = 6
         self.time = time.perf_counter()
+        self.dot_size = 50
+        self.png_size = 64
+        self.super_pac_size = 30
 
     def choose_sprite_direction(self, direction: Direction) -> list[int]:
         if direction == Direction.E:
@@ -53,17 +57,26 @@ class HandleSprite():
             return 9
         return 0
 
+    def get_real_pos(self, pos: tuple[int, int], sprite_name: str) -> tuple[int, int]:
+        x0, y0 = pos
+        if sprite_name in ["blinky", "clyde", "inky", "pinky"]:
+            size = self.png_size
+        if sprite_name == "super_pacgum":
+            size = self.super_pac_size
+        else:
+            size = self.dot_size
+
+        y = (y0 + self.padding_y + self.edge_size // 2) - size // 2
+        x = (x0 + self.padding_x + self.edge_size // 2) - size // 2
+        return (x, y)
+
     def spawn_sprite(self, surface, sprite_name: str, pos: tuple[int, int], direction: Direction):
 
         x0, y0 = pos
-        y = ((y0 + self.padding_y + self.edge_size / 2) - 10
-             + (self.line_thickness / 2) - 10)
-        x = ((x0 + self.padding_x + self.edge_size / 2) - 10
-             + (self.line_thickness / 2) - 10)
-        
+        x, y = self.get_real_pos((x0, y0), sprite_name)
         offset = 0
-        if sprite_name in ["blinky", "clyde", "inky", "pinky"]:
-            offset = x0 % 2 + y0 % 2 
+        if sprite_name in ["blinky", "clyde", "inky", "pinky", "pacman"]:
+            offset = x0 % 2 + y0 % 2
         index = self.choose_sprite_direction(direction) + offset
         match sprite_name:
             case "blinky":
@@ -83,6 +96,8 @@ class HandleSprite():
                 mlx_wrapper.blit_img(self.dot, surface, (x, y))
             case "super_pacgum":
                 mlx_wrapper.blit_img(self.super_dot, surface, (x, y))
+            case "pacman":
+                mlx_wrapper.blit_img(self.pacman[3], surface, (x, y))
 
     def load_folder_sprite(self, path: str) -> list[pygame.Surface]:
         """open and load a folder with sprites"""
@@ -97,18 +112,10 @@ class HandleSprite():
 
     def spawn_pacman(self, surface, pos: tuple[int, int], direction: Direction):
         x0, y0 = pos
-        y = ((y0 + self.padding_y + self.edge_size / 2) - 10
-             + (self.line_thickness / 2) - 10)
-        x = ((x0 + self.padding_x + self.edge_size / 2) - 10
-             + (self.line_thickness / 2) - 10)
 
+        x, y = self.get_real_pos((x0, y0), "pacman")
         delta = time.perf_counter() - self.time
         offset = 0
-        # if x0 % 2 + y0 % 2 == 0:
-        #     offset = 1
-        # if x0 % 3 + y0 % 3 == 0:
-        #     offset = 2
-        
         frame_duration = 0.10
         if delta > frame_duration:
             offset = 1
