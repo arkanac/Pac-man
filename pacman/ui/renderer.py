@@ -48,7 +48,7 @@ class PrototypeRendering():
         self.maze_img: pygame.Surface
         self.game = game
         self.player = self.game.player
-        self.edge = 80
+        self.edge = 100
 
     def _screen_pos(self, entity: Entity, t: float) -> tuple[int, int]:
         """Pixel position of an entity, sliding from its previous cell."""
