@@ -96,6 +96,8 @@ class HandleSprite():
                 mlx_wrapper.blit_img(self.dot, surface, (x, y))
             case "super_pacgum":
                 mlx_wrapper.blit_img(self.super_dot, surface, (x, y))
+            case "pacman":
+                mlx_wrapper.blit_img(self.pacman[3], surface, (x, y))
 
     def load_folder_sprite(self, path: str) -> list[pygame.Surface]:
         """open and load a folder with sprites"""

@@ -38,7 +38,7 @@ class Renderer():
 
 class PrototypeRendering():
     def __init__(self, game: Game) -> None:
-        self.width = 3000
+        self.width = 2500
         self.height = 1900
         self.engine: Renderer
         self.sp: draw_sprites.HandleSprite
@@ -66,14 +66,16 @@ class PrototypeRendering():
 
         for pacgum in pacgums:
             x, y = pacgum
-            self.sp.spawn_sprite(self.entities, "pacgum", (x*self.edge, y*self.edge), None)
+            self.sp.spawn_sprite(self.entities, "pacgum",
+                                 (x*self.edge, y*self.edge), None)
 
     def draw_super_pacgums(self):
         super_pacgum = self.game.level.super_pacgums
 
         for sp in super_pacgum:
             x, y = sp
-            self.sp.spawn_sprite(self.entities, "super_pacgum", (x*self.edge, y*self.edge), None)
+            self.sp.spawn_sprite(self.entities,
+                                 "super_pacgum", (x*self.edge, y*self.edge), None)
 
     def draw_entities(self, t: float) -> None:
         """Draw each ghost with its own sprite and state."""
@@ -88,7 +90,14 @@ class PrototypeRendering():
                                  self._screen_pos(ghost, t), ghost.current_direction)
 
     def hud(self):
-        self.sp.write_nbr(self.entities, (0, 0), str(self.game.score))
+        sprite_size = 64
+        lives_nbr = self.player.lives
+        self.sp.write_nbr(self.entities, (500, 100), str(self.game.score))
+        i = 0
+        while i < lives_nbr:
+            self.sp.spawn_sprite(
+                self.entities, "pacman", (i * sprite_size, 100 * 15), None)
+            i += 1
 
     def draw(self, t: float):
         """Draw one frame of the game"""
