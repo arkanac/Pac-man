@@ -3,6 +3,7 @@ import numpy as np
 from typing import Any
 #from    errors import ViewError
 from pathlib import Path
+from pacman.state import gamectx, WindowState
 
 
 def initialisation() -> None:
@@ -88,7 +89,7 @@ def get_padding() -> int:
 
 def _get_key_mapping() -> dict[int, str]:
     """Convert the key_mapping values from pygames names to mlx names"""
-    return {
+    normal = {
         pygame.K_DOWN: "KEY_DOWN",
         pygame.K_RIGHT: "KEY_RIGHT",
         pygame.K_LEFT: "KEY_LEFT",
@@ -110,6 +111,26 @@ def _get_key_mapping() -> dict[int, str]:
         pygame.K_RETURN: "KEY_RETURN",
         pygame.K_SPACE: "KEY_SPACE"
     }
+    minimal = {
+        pygame.K_DOWN: "KEY_DOWN",
+        pygame.K_RIGHT: "KEY_RIGHT",
+        pygame.K_LEFT: "KEY_LEFT",
+        pygame.K_UP: "KEY_UP",
+        pygame.K_ESCAPE: "KEY_ESCAPE",
+        pygame.K_1: "KEY_1",
+        pygame.K_2: "KEY_2",
+        pygame.K_3: "KEY_3",
+        pygame.K_4: "KEY_4",
+        pygame.K_5: "KEY_5",
+        pygame.K_6: "KEY_6",
+        pygame.K_BACKSPACE: "KEY_BACKSPACE",
+        pygame.K_RETURN: "KEY_RETURN",
+        pygame.K_SPACE: "KEY_SPACE"
+    }
+    if gamectx.state == WindowState.HIGHSCORES_VIEW:
+        return minimal
+    else:
+        return normal
 
 
 def get_key_pressed(event: pygame.event.Event) -> str | None:

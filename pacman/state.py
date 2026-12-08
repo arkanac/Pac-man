@@ -6,10 +6,13 @@ class WindowState(Enum):
     """The four different windows of the game."""
 
     MENU = 1
-    HIGHSCORES = 2
+    HIGHSCORES_VIEW = 2
     RULES = 3
     GAME = 4
     EXIT = 5
+    HIGHSCORES_FILL = 6
+    VICTORY = 7
+    GAMEOVER = 8
 
 
 @dataclass

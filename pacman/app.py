@@ -55,8 +55,7 @@ def run(config_path: str) -> None:
                 accumulator -= turn_duration
                 game.turn()
                 if game.state in (GameState.GAME_OVER, GameState.VICTORY):
-                    running = False
-                    pass
+                    gamectx.state = WindowState.HIGHSCORES_FILL
             renderer.draw(accumulator / turn_duration)
             elapsed = time.perf_counter() - start
             if elapsed < frame_duration:

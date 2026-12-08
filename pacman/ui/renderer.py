@@ -102,6 +102,10 @@ class PrototypeRendering():
         lives_nbr = self.player.lives
         self.sp.write_nbr(self.entities, (500, 100), str(self.game.score))
         i = 0
+        self.sp.write(self.entities, (700, 50), "OUI MONSieur")
+        mlx_wrapper.blit_img(self.sp.cheatmode, self.entities, (10, 10))
+        mlx_wrapper.blit_img(self.sp.cheatmode, self.entities, (10, 50))
+        mlx_wrapper.blit_img(self.sp.cheatmode, self.entities, (10, 90))
         mlx_wrapper.blit_img(
                         self.sp.cheats, self.entities,
                         (5, (self.height - 868) // 2))
@@ -112,6 +116,10 @@ class PrototypeRendering():
 
     def draw(self, t: float):
         """Draw one frame of the game"""
+        if gamectx.state == WindowState.HIGHSCORES_FILL:
+            mlx_wrapper.clear_window(self.window)
+            mlx_wrapper.blit_img(self.sp.highscore_fill, self.window,
+                                 (self.menu_x, self.menu_y))
         if gamectx.state == WindowState.MENU:
             mlx_wrapper.clear_window(self.window)
             mlx_wrapper.blit_img(self.sp.menu, self.window,
