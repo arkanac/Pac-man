@@ -7,6 +7,7 @@ from pacman.game import Game, GameState, DEATH_TURNS
 from pacman.entities import GhostState, Entity
 from pacman.maze import Direction
 import pygame
+from pacman.state import gamectx, WindowState
 
 
 class Renderer():
@@ -40,6 +41,8 @@ class PrototypeRendering():
     def __init__(self, game: Game) -> None:
         self.width = 2500
         self.height = 1900
+        self.menu_x = (self.width - 1199) // 2
+        self.menu_y = (self.height - 1368) // 2
         self.engine: Renderer
         self.sp: draw_sprites.HandleSprite
         self.entities: pygame.Surface
@@ -99,6 +102,13 @@ class PrototypeRendering():
         lives_nbr = self.player.lives
         self.sp.write_nbr(self.entities, (500, 100), str(self.game.score))
         i = 0
+        self.sp.write(self.entities, (700, 50), "OUI MONSieur")
+        mlx_wrapper.blit_img(self.sp.cheatmode, self.entities, (10, 10))
+        mlx_wrapper.blit_img(self.sp.cheatmode, self.entities, (10, 50))
+        mlx_wrapper.blit_img(self.sp.cheatmode, self.entities, (10, 90))
+        mlx_wrapper.blit_img(
+                        self.sp.cheats, self.entities,
+                        (5, (self.height - 868) // 2))
         while i < lives_nbr:
             self.sp.spawn_sprite(
                 self.entities, "pacman", (i * sprite_size, 100 * 15), None)
@@ -106,18 +116,30 @@ class PrototypeRendering():
 
     def draw(self, t: float):
         """Draw one frame of the game"""
-        mlx_wrapper.clear_window(self.maze_img)
-        self.draw_pacgum()
-        self.draw_super_pacgums()
-        self.draw_entities(t)
-        self.hud()
-        self.draw_pacman(t)
-        mlx_wrapper.blit_img(self.entities, self.maze_img, (0, 0))
-        mlx_wrapper.clear_window(self.window)
-        mlx_wrapper.clear_window(self.entities)
-        self.maze.draw_maze(self.game.level.grid)
-        self.engine.pixels = None
-        mlx_wrapper.blit_img(self.maze_img, self.window, (0, 0))
+        if gamectx.state == WindowState.HIGHSCORES_FILL:
+            mlx_wrapper.clear_window(self.window)
+            mlx_wrapper.blit_img(self.sp.highscore_fill, self.window,
+                                 (self.menu_x, self.menu_y))
+        if gamectx.state == WindowState.MENU:
+            mlx_wrapper.clear_window(self.window)
+            mlx_wrapper.blit_img(self.sp.menu, self.window,
+                                 (self.menu_x, self.menu_y))
+        if gamectx.state == WindowState.RULES:
+            mlx_wrapper.blit_img(self.sp.rules, self.window,
+                                 (self.menu_x, self.menu_y))
+        if gamectx.state == WindowState.GAME:
+            mlx_wrapper.clear_window(self.maze_img)
+            self.draw_pacgum()
+            self.draw_super_pacgums()
+            self.draw_entities(t)
+            self.hud()
+            self.draw_pacman(t)
+            mlx_wrapper.blit_img(self.entities, self.maze_img, (0, 0))
+            mlx_wrapper.clear_window(self.window)
+            mlx_wrapper.clear_window(self.entities)
+            self.maze.draw_maze(self.game.level.grid)
+            self.engine.pixels = None
+            mlx_wrapper.blit_img(self.maze_img, self.window, (0, 0))
         mlx_wrapper.update_window()
 
     def setup(self):

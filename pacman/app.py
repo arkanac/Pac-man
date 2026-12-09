@@ -5,6 +5,7 @@ from .maze import Direction
 from .ui.renderer import PrototypeRendering
 from .ui.keys_to_back_end import ProcessKeys
 from .ui.mlx_wrapper import quit_window
+from pacman.state import gamectx, WindowState
 
 
 def handle_cheat(game: Game, action: str) -> None:
@@ -39,23 +40,26 @@ def run(config_path: str) -> None:
     accumulator = 0.0
     previous = time.perf_counter()
     while running:
-        start = time.perf_counter()
-        accumulator += start - previous
-        previous = start
         action = process_keys.handle_keys()
-        if action == "QUIT":
+        if gamectx.state in [WindowState.MENU, WindowState.RULES]:
+            renderer.draw(None)
+        if gamectx.state == WindowState.GAME:
+            start = time.perf_counter()
+            accumulator += start - previous
+            previous = start
+            if isinstance(action, Direction):
+                game.player.set_direction(action)
+            elif action is not None:
+                handle_cheat(game, action)
+            while accumulator >= turn_duration and running:
+                accumulator -= turn_duration
+                game.turn()
+                if game.state in (GameState.GAME_OVER, GameState.VICTORY):
+                    gamectx.state = WindowState.HIGHSCORES_FILL
+            renderer.draw(accumulator / turn_duration)
+            elapsed = time.perf_counter() - start
+            if elapsed < frame_duration:
+                time.sleep(frame_duration - elapsed)
+        if action == "QUIT" or gamectx.state == WindowState.EXIT:
             running = False
-        elif isinstance(action, Direction):
-            game.player.set_direction(action)
-        elif action is not None:
-            handle_cheat(game, action)
-        while accumulator >= turn_duration and running:
-            accumulator -= turn_duration
-            game.turn()
-            if game.state in (GameState.GAME_OVER, GameState.VICTORY):
-                running = False
-        renderer.draw(accumulator / turn_duration)
-        elapsed = time.perf_counter() - start
-        if elapsed < frame_duration:
-            time.sleep(frame_duration - elapsed)
     quit_window()
