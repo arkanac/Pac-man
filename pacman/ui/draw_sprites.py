@@ -21,7 +21,8 @@ class HandleSprite():
         self.clyde = self.load_folder_sprite("pacman/ui/sprites/clyde")
         self.inky = self.load_folder_sprite("pacman/ui/sprites/inky")
         self.pinky = self.load_folder_sprite("pacman/ui/sprites/pinky")
-
+        self.highscore_view = mlx_wrapper.load_sprite(
+            "pacman/ui/font/scenes/Highscore_view.png")
         self.pacman = self.load_folder_sprite("pacman/ui/sprites/pacman_assets")
 
         self.blue_ghost = self.load_folder_sprite(

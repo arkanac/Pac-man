@@ -116,6 +116,10 @@ class PrototypeRendering():
 
     def draw(self, t: float):
         """Draw one frame of the game"""
+        if gamectx.state == WindowState.HIGHSCORES_VIEW:
+            mlx_wrapper.clear_window(self.window)
+            mlx_wrapper.blit_img(self.sp.highscore_view, self.window,
+                                 (self.menu_x, self.menu_y))
         if gamectx.state == WindowState.HIGHSCORES_FILL:
             mlx_wrapper.clear_window(self.window)
             mlx_wrapper.blit_img(self.sp.highscore_fill, self.window,
