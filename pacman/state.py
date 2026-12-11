@@ -1,9 +1,10 @@
-from enum import Enum
+from enum import Enum, unique
 from dataclasses import dataclass
 
 
+@unique
 class WindowState(Enum):
-    """The four different windows of the game."""
+    """The windows (screens) of the game."""
 
     MENU = 1
     HIGHSCORES_VIEW = 2
@@ -17,7 +18,7 @@ class WindowState(Enum):
 
 @dataclass
 class GameContext():
-    state = WindowState.MENU
+    state: WindowState = WindowState.MENU
 
 
 gamectx = GameContext()

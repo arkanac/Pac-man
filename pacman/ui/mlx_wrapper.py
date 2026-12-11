@@ -1,7 +1,7 @@
 import pygame
 import numpy as np
 from typing import Any
-#from    errors import ViewError
+from pacman.error import ViewError
 from pathlib import Path
 from pacman.state import gamectx, WindowState
 
@@ -33,14 +33,12 @@ def update_window() -> None:
     pygame.display.update()
 
 
-def load_sprite(path: Path) -> pygame.Surface:
+def load_sprite(path: Path | str) -> pygame.Surface:
     """Translating the png sprite into a pygame image"""
     try:
         picture = pygame.image.load(path).convert_alpha()
         return picture
-    except FileNotFoundError as e:
-        raise ViewError(e)
-    except PermissionError as e:
+    except (FileNotFoundError, ValueError) as e:
         raise ViewError(e)
 
 
