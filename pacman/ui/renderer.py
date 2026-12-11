@@ -1,11 +1,8 @@
-from typing import Any
 from . import mlx_wrapper
 from . import draw_sprites
 from . import maze_draw
-from . import keys_to_back_end as k
 from pacman.game import Game, GameState, DEATH_TURNS
 from pacman.entities import GhostState, Entity
-from pacman.maze import Direction
 import pygame
 from pacman.state import gamectx, WindowState
 

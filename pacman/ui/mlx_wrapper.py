@@ -3,7 +3,6 @@ import numpy as np
 from typing import Any
 from pacman.error import ViewError
 from pathlib import Path
-from pacman.state import gamectx, WindowState
 
 
 def initialisation() -> None:
@@ -83,68 +82,6 @@ def get_events() -> list[pygame.event.Event] | Any:
 def get_padding() -> int:
     """Return a fixed padding value"""
     return 500
-
-
-def _get_key_mapping() -> dict[int, str]:
-    """Convert the key_mapping values from pygames names to mlx names"""
-    normal = {
-        pygame.K_DOWN: "KEY_DOWN",
-        pygame.K_RIGHT: "KEY_RIGHT",
-        pygame.K_LEFT: "KEY_LEFT",
-        pygame.K_UP: "KEY_UP",
-        pygame.K_ESCAPE: "KEY_ESCAPE",
-        pygame.K_w: "KEY_W",
-        pygame.K_s: "KEY_S",
-        pygame.K_a: "KEY_A",
-        pygame.K_d: "KEY_D",
-        pygame.K_p: "KEY_P",
-        pygame.K_c: "KEY_C",
-        pygame.K_1: "KEY_1",
-        pygame.K_2: "KEY_2",
-        pygame.K_3: "KEY_3",
-        pygame.K_4: "KEY_4",
-        pygame.K_5: "KEY_5",
-        pygame.K_6: "KEY_6",
-        pygame.K_BACKSPACE: "KEY_BACKSPACE",
-        pygame.K_RETURN: "KEY_RETURN",
-        pygame.K_SPACE: "KEY_SPACE"
-    }
-    minimal = {
-        pygame.K_DOWN: "KEY_DOWN",
-        pygame.K_RIGHT: "KEY_RIGHT",
-        pygame.K_LEFT: "KEY_LEFT",
-        pygame.K_UP: "KEY_UP",
-        pygame.K_ESCAPE: "KEY_ESCAPE",
-        pygame.K_1: "KEY_1",
-        pygame.K_2: "KEY_2",
-        pygame.K_3: "KEY_3",
-        pygame.K_4: "KEY_4",
-        pygame.K_5: "KEY_5",
-        pygame.K_6: "KEY_6",
-        pygame.K_BACKSPACE: "KEY_BACKSPACE",
-        pygame.K_RETURN: "KEY_RETURN",
-        pygame.K_SPACE: "KEY_SPACE"
-    }
-    if gamectx.state == WindowState.HIGHSCORES_VIEW:
-        return minimal
-    else:
-        return normal
-
-
-def get_key_pressed(event: pygame.event.Event) -> str | None:
-    """Convert the event into the actual key pressed"""
-    if event.type == pygame.KEYDOWN:
-        mapping = _get_key_mapping()
-        mapped_key = mapping.get(event.key, None)
-        if mapped_key:
-            return mapped_key
-        is_letter = pygame.K_a <= event.key <= pygame.K_z
-        is_number = pygame.K_0 <= event.key <= pygame.K_9
-        is_space = event.key == pygame.K_SPACE
-        if is_letter or is_number or is_space:
-            char = chr(event.key)
-            return f"CHAR_{char}"
-    return None
 
 
 def clear_window(window: pygame.Surface) -> None:

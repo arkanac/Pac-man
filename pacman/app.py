@@ -3,7 +3,7 @@ from .config import parse_config
 from .game import TURN_PER_SECOND, Game, GameState
 from .maze import Direction
 from .ui.renderer import PrototypeRendering
-from .ui.keys_to_back_end import ProcessKeys
+from .ui.keys import ProcessKeys
 from .ui.mlx_wrapper import quit_window
 from pacman.state import gamectx, WindowState
 
