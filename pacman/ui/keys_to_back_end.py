@@ -43,7 +43,7 @@ class ProcessKeys:
                 if key == "KEY_1":
                     gamectx.state = WindowState.GAME
                 if key == "KEY_2":
-                    gamectx.state = WindowState.HIGHSCORES
+                    gamectx.state = WindowState.HIGHSCORES_VIEW
                 if key == "KEY_3":
                     gamectx.state = WindowState.RULES
                 if key == "KEY_4":

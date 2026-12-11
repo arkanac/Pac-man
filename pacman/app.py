@@ -41,7 +41,7 @@ def run(config_path: str) -> None:
     previous = time.perf_counter()
     while running:
         action = process_keys.handle_keys()
-        if gamectx.state in [WindowState.MENU, WindowState.RULES]:
+        if gamectx.state in [WindowState.MENU, WindowState.RULES, WindowState.HIGHSCORES_VIEW]:
             renderer.draw(None)
         if gamectx.state == WindowState.GAME:
             start = time.perf_counter()
