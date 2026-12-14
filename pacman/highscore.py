@@ -56,5 +56,20 @@ class HighscoreBoard:
         del self.scores[MAX_SCORES:]
 
     def add(self, entry: HighscoreEntry) -> None:
+        """Add a score and keep only the top MAX_SCORES."""
         self.scores.append(entry)
         self.sort_and_trim()
+
+    def top(self) -> list:
+        """Return a copy of the highscores, best first."""
+        return list(self.scores)
+
+    def save(self) -> None:
+        """Write the highscores to the file, without crashing on errors."""
+        try:
+            data = [entry.model_dump() for entry in self.scores]
+            with open(self.filename, "w", encoding="utf-8") as f:
+                json.dump(data, f, indent=2)
+        except OSError as e:
+            print(f"Warning: cannot write {self.filename} ({e})",
+                  file=sys.stderr)
