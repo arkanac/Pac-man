@@ -15,8 +15,15 @@ class HandleSprite():
         self.menu = mlx_wrapper.load_sprite("pacman/ui/font/scenes/Menu.png")
         self.cheats = mlx_wrapper.load_sprite(
             "pacman/ui/font/scenes/Cheats.png")
+
         self.cheatmode = mlx_wrapper.load_sprite(
             "pacman/ui/sprites/hud/cheatmode.png")
+        self.always = mlx_wrapper.load_sprite(
+            "pacman/ui/sprites/hud/always.png")
+        self.invincible = mlx_wrapper.load_sprite(
+            "pacman/ui/sprites/hud/invincible.png")
+        self.freeze = mlx_wrapper.load_sprite(
+            "pacman/ui/sprites/hud/freeze.png")
         self.blinky = self.load_folder_sprite("pacman/ui/sprites/blinky")
         self.clyde = self.load_folder_sprite("pacman/ui/sprites/clyde")
         self.inky = self.load_folder_sprite("pacman/ui/sprites/inky")

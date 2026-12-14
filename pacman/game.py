@@ -160,3 +160,15 @@ class Game:
             for ghost in self.ghosts:
                 if ghost.count <= 2:
                     ghost.frighten(FRIGHTEN_TURN)
+
+    def get_state_cheat(self, cheatcode: str) -> bool:
+        """Return the state of the given cheatcode in parameters"""
+        match cheatcode:
+            case "cheatmode":
+                return self.cheats.cheat_enabled
+            case "invincible":
+                return self.cheats.invincible
+            case "edible":
+                return self.cheats.always_edible
+            case "freeze":
+                return self.cheats.freeze
