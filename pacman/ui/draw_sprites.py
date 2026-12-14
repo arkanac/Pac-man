@@ -9,12 +9,17 @@ class HandleSprite():
     def __init__(self, padding_x: int, padding_y: int, edge_size: int):
         dot_path = "pacman/ui/sprites/dot.png"
         super_dot_path = "pacman/ui/sprites/sp_pacgum.png"
+
         self.highscore_fill = mlx_wrapper.load_sprite(
             "pacman/ui/font/scenes/Highscore_fill.png")
         self.rules = mlx_wrapper.load_sprite("pacman/ui/font/scenes/Rules.png")
         self.menu = mlx_wrapper.load_sprite("pacman/ui/font/scenes/Menu.png")
         self.cheats = mlx_wrapper.load_sprite(
             "pacman/ui/font/scenes/Cheats.png")
+        self.pause_0 = mlx_wrapper.load_sprite(
+            "pacman/ui/font/scenes/Game_pause_0.png")
+        self.pause_1 = mlx_wrapper.load_sprite(
+            "pacman/ui/font/scenes/Game_pause_1.png")
 
         self.cheatmode = mlx_wrapper.load_sprite(
             "pacman/ui/sprites/hud/cheatmode.png")
