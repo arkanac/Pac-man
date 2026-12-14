@@ -111,7 +111,7 @@ class PrototypeRendering():
                 self.entities, "pacman", (i * sprite_size, 100 * 15), None)
             i += 1
 
-    def draw(self, t: float):
+    def draw(self, t: float = 0.0) -> None:
         """Draw one frame of the game"""
         if gamectx.state == WindowState.HIGHSCORES_VIEW:
             mlx_wrapper.clear_window(self.window)
