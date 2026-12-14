@@ -118,7 +118,8 @@ class HandleSprite():
             sp_list.append(mlx_wrapper.load_sprite(f"{path}/{file_name}"))
         return sp_list
 
-    def spawn_pacman(self, surface, pos: tuple[int, int], direction: Direction):
+    def spawn_pacman(self, surface, pos: tuple[int, int],
+                     direction: Direction | None):
         x0, y0 = pos
 
         x, y = self.get_real_pos((x0, y0), "pacman")

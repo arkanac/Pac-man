@@ -2,6 +2,8 @@ from pacman.maze import Direction, try_move, free_direction, find_short_path
 from abc import ABC, abstractmethod
 from enum import Enum
 
+MAX_LIVES = 5
+
 
 class GhostState(Enum):
     """The three possible states of a ghost."""
@@ -96,8 +98,9 @@ class Player(Entity):
             self.lives -= 1
 
     def add_life(self) -> None:
-        """Cheat: give Pac-Man one extra life."""
-        self.lives += 1
+        """Cheat: give Pac-Man one extra life up to MAX_LIVES."""
+        if self.lives < MAX_LIVES:
+            self.lives += 1
 
     def is_dead(self) -> bool:
         """Return True when the player has no life left."""
