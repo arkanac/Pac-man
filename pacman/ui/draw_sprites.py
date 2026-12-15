@@ -1,94 +1,155 @@
 from . import mlx_wrapper
+import pygame
+import os
+from pacman.maze import Direction
+import time
 
 
 class HandleSprite():
-    def __init__(self, padding_x: int, padding_y: int):
-        pacman_path = "pacman/ui/sprites/pacman.png"
-        blinky_path = "pacman/ui/sprites/blinky.png"
-        clyde_path = "pacman/ui/sprites/clyde.png"
-        inky_path = "pacman/ui/sprites/inky.png"
-        pinky_path = "pacman/ui/sprites/pinky.png"
-        blueghost_path = "pacman/ui/sprites/blue_ghost.png"
+    def __init__(self, padding_x: int, padding_y: int, edge_size: int):
         dot_path = "pacman/ui/sprites/dot.png"
-        super_dot_path = "pacman/ui/sprites/strawberry.png"
-        zero_p = "pacman/ui/sprites/numbers/Number0 7x10.png"
-        one_p = "pacman/ui/sprites/numbers/Number1 7x10.png"
-        two_p = "pacman/ui/sprites/numbers/Number2 7x10.png"
-        three_p = "pacman/ui/sprites/numbers/Number3 7x10.png"
-        four_p = "pacman/ui/sprites/numbers/Number4 7x10.png"
-        five_p = "pacman/ui/sprites/numbers/Number5 7x10.png"
-        six_p = "pacman/ui/sprites/numbers/Number6 7x10.png"
-        seven_p = "pacman/ui/sprites/numbers/Number7 7x10.png"
-        eight_p = "pacman/ui/sprites/numbers/Number8 7x10.png"
-        nine_p = "pacman/ui/sprites/numbers/Number9 7x10.png"
+        super_dot_path = "pacman/ui/sprites/sp_pacgum.png"
+        self.highscore_fill = mlx_wrapper.load_sprite(
+            "pacman/ui/font/scenes/Highscore_fill.png")
+        self.rules = mlx_wrapper.load_sprite("pacman/ui/font/scenes/Rules.png")
+        self.menu = mlx_wrapper.load_sprite("pacman/ui/font/scenes/Menu.png")
+        self.cheats = mlx_wrapper.load_sprite(
+            "pacman/ui/font/scenes/Cheats.png")
+        self.cheatmode = mlx_wrapper.load_sprite(
+            "pacman/ui/sprites/hud/cheatmode.png")
+        self.blinky = self.load_folder_sprite("pacman/ui/sprites/blinky")
+        self.clyde = self.load_folder_sprite("pacman/ui/sprites/clyde")
+        self.inky = self.load_folder_sprite("pacman/ui/sprites/inky")
+        self.pinky = self.load_folder_sprite("pacman/ui/sprites/pinky")
+        self.highscore_view = mlx_wrapper.load_sprite(
+            "pacman/ui/font/scenes/Highscore_view.png")
+        self.pacman = self.load_folder_sprite("pacman/ui/sprites/pacman_assets")
 
-        self.pacman = mlx_wrapper.load_sprite(pacman_path)
-        self.blinky = mlx_wrapper.load_sprite(blinky_path)
-        self.clyde = mlx_wrapper.load_sprite(clyde_path)
-        self.inky = mlx_wrapper.load_sprite(inky_path)
-        self.pinky = mlx_wrapper.load_sprite(pinky_path)
-        self.blue_ghost = mlx_wrapper.load_sprite(blueghost_path)
+        self.blue_ghost = self.load_folder_sprite(
+            "pacman/ui/sprites/frightened")
+
+        self.eyes = self.load_folder_sprite("pacman/ui/sprites/eyes")
+        self.alphabet = self.load_folder_sprite("pacman/ui/font/Pacman_font")
         self.dot = mlx_wrapper.load_sprite(dot_path)
         self.super_dot = mlx_wrapper.load_sprite(super_dot_path)
-        self.zero = mlx_wrapper.load_sprite(zero_p)
-        self.one = mlx_wrapper.load_sprite(one_p)
-        self.two = mlx_wrapper.load_sprite(two_p)
-        self.three = mlx_wrapper.load_sprite(three_p)
-        self.four = mlx_wrapper.load_sprite(four_p)
-        self.five = mlx_wrapper.load_sprite(five_p)
-        self.six = mlx_wrapper.load_sprite(six_p)
-        self.seven = mlx_wrapper.load_sprite(seven_p)
-        self.eight = mlx_wrapper.load_sprite(eight_p)
-        self.nine = mlx_wrapper.load_sprite(nine_p)
+
+        self.number = self.load_folder_sprite("pacman/ui/sprites/numbers")
         self.padding_y = padding_y
         self.padding_x = padding_x
-
-    def spawn_sprite(self, surface, sprite_name: str, pos: tuple[int, int]):
-        self.edge_size = 50
+        self.edge_size = edge_size
         self.line_thickness = 6
-        x, y = pos
-        y = (y + self.padding_y + self.edge_size / 2) - 5 + (self.line_thickness / 2) - 5
-        x = (x + self.padding_x + self.edge_size / 2) - 5 + (self.line_thickness / 2) - 5
+        self.time = time.perf_counter()
+        self.dot_size = 50
+        self.png_size = 64
+        self.super_pac_size = 30
+
+    def choose_sprite_direction(self, direction: Direction | None) -> int:
+        if direction == Direction.E:
+            return 0
+        if direction == Direction.S:
+            return 2
+        if direction == Direction.W:
+            return 4
+        if direction == Direction.N:
+            return 6
+        return 0
+
+    def choose_sprite_direction_pac(self, direction: Direction) -> int:
+        if direction == Direction.S:
+            return 0
+        if direction == Direction.W:
+            return 3
+        if direction == Direction.E:
+            return 6
+        if direction == Direction.N:
+            return 9
+        return 0
+
+    def get_real_pos(self, pos: tuple[int, int], sprite_name: str
+                     ) -> tuple[int, int]:
+        x0, y0 = pos
+        if sprite_name in ["blinky", "clyde", "inky", "pinky"]:
+            size = self.png_size
+        if sprite_name == "super_pacgum":
+            size = self.super_pac_size
+        else:
+            size = self.dot_size
+
+        y = (y0 + self.padding_y + self.edge_size // 2) - size // 2
+        x = (x0 + self.padding_x + self.edge_size // 2) - size // 2
+        return (x, y)
+
+    def spawn_sprite(self, surface, sprite_name: str, pos: tuple[int, int],
+                     direction: Direction | None) -> None:
+        x0, y0 = pos
+        x, y = self.get_real_pos((x0, y0), sprite_name)
+        offset = 0
+        if sprite_name in ["blinky", "clyde", "inky", "pinky", "pacman"]:
+            offset = x0 % 2 + y0 % 2
+        index = self.choose_sprite_direction(direction) + offset
         match sprite_name:
-            case "pacman":
-                mlx_wrapper.blit_img(self.pacman, surface, (x - 5, y - 5))
             case "blinky":
-                mlx_wrapper.blit_img(self.blinky, surface, (x, y))
+                mlx_wrapper.blit_img(self.blinky[index], surface, (x, y))
             case "clyde":
-                mlx_wrapper.blit_img(self.clyde, surface, (x, y))
+                mlx_wrapper.blit_img(self.clyde[index], surface, (x, y))
             case "inky":
-                mlx_wrapper.blit_img(self.inky, surface, (x, y))
+                mlx_wrapper.blit_img(self.inky[index], surface, (x, y))
             case "pinky":
-                mlx_wrapper.blit_img(self.pinky, surface, (x, y))
+                mlx_wrapper.blit_img(self.pinky[index], surface, (x, y))
+            case "eyes":
+                mlx_wrapper.blit_img(self.eyes[index], surface, (x, y))
             case "blue":
-                mlx_wrapper.blit_img(self.blue_ghost, surface, (x, y))
+                index = x0 % 2 + y0 % 2
+                mlx_wrapper.blit_img(self.blue_ghost[index], surface, (x, y))
             case "pacgum":
                 mlx_wrapper.blit_img(self.dot, surface, (x, y))
             case "super_pacgum":
                 mlx_wrapper.blit_img(self.super_dot, surface, (x, y))
+            case "pacman":
+                mlx_wrapper.blit_img(self.pacman[3], surface, (x, y))
+
+    def load_folder_sprite(self, path: str) -> list[pygame.Surface]:
+        """open and load a folder with sprites"""
+        sp_list: list[pygame.Surface] = []
+        name_list: list[str] = []
+        for file_name in os.listdir(path):
+            name_list.append(file_name)
+        name_list.sort()
+        for file_name in name_list:
+            sp_list.append(mlx_wrapper.load_sprite(f"{path}/{file_name}"))
+        return sp_list
+
+    def spawn_pacman(self, surface, pos: tuple[int, int],
+                     direction: Direction | None):
+        x0, y0 = pos
+
+        x, y = self.get_real_pos((x0, y0), "pacman")
+        delta = time.perf_counter() - self.time
+        offset = 0
+        frame_duration = 0.10
+        if delta > frame_duration:
+            offset = 1
+        if delta > frame_duration * 2:
+            offset = 2
+        if delta > frame_duration * 3:
+            self.time = time.perf_counter()
+        index = self.choose_sprite_direction_pac(direction) + offset
+        mlx_wrapper.blit_img(self.pacman[index], surface, (x, y))
 
     def write_nbr(self, surface, pos: tuple[int, int], number: str):
         for i, char in enumerate(number):
             x, y = pos
-            x += i*7
-            match char:
-                case "0":
-                    mlx_wrapper.blit_img(self.zero, surface, (x, y))
-                case "1":
-                    mlx_wrapper.blit_img(self.one, surface, (x, y))
-                case "2":
-                    mlx_wrapper.blit_img(self.two, surface, (x, y))
-                case "3":
-                    mlx_wrapper.blit_img(self.three, surface, (x, y))
-                case "4":
-                    mlx_wrapper.blit_img(self.four, surface, (x, y))
-                case "5":
-                    mlx_wrapper.blit_img(self.five, surface, (x, y))
-                case "6":
-                    mlx_wrapper.blit_img(self.six, surface, (x, y))
-                case "7":
-                    mlx_wrapper.blit_img(self.seven, surface, (x, y))
-                case "8":
-                    mlx_wrapper.blit_img(self.eight, surface, (x, y))
-                case "9":
-                    mlx_wrapper.blit_img(self.nine, surface, (x, y))
+            x += i*60
+            mlx_wrapper.blit_img(self.number[int(char)], surface, (x, y))
+
+    def write(self, surface, pos: tuple[int, int], text: str):
+        x, y = pos
+        for i, letter in enumerate(text):
+            if letter.isalpha():
+                x += 60
+                index = ord(letter)
+                if index >= 97:
+                    index -= 97
+                else:
+                    index -= 65
+                mlx_wrapper.blit_img(self.alphabet[index], surface, (x, y))

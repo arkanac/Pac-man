@@ -1,19 +1,17 @@
-from typing import Any
 from . import mlx_wrapper
 from . import draw_sprites
 from . import maze_draw
-from . import keys_to_back_end as k
-from pacman.game import Game
-from pacman.entities import GhostState
-from pacman.config import parse_config
-import time
+from pacman.game import Game, GameState, DEATH_TURNS
+from pacman.entities import GhostState, Entity
+import pygame
+from pacman.state import gamectx, WindowState
 
 
 class Renderer():
     def __init__(self, width, height):
         """Useful variables for setting up the Visual Engine"""
         self.image = None
-        self.pixels: Any = None
+        self.pixels = None
         self.screen = None
         self.width = width
         self.height = height
@@ -37,117 +35,125 @@ class Renderer():
 
 
 class PrototypeRendering():
-    def __init__(self):
-        self.width = 3000
+    def __init__(self, game: Game) -> None:
+        self.width = 2500
         self.height = 1900
-        self.engine = None
-        self.sp = None
-        self.entities = None
-        self.maze = None
-        self.window = None
-        self.maze_img = None
-        self.maze_file = None
-        self.game = Game(parse_config("config.json"))
-        self.turn = 0
+        self.menu_x = (self.width - 1199) // 2
+        self.menu_y = (self.height - 1368) // 2
+        self.engine: Renderer
+        self.sp: draw_sprites.HandleSprite
+        self.entities: pygame.Surface
+        self.maze: maze_draw.MazeDrawing
+        self.window: pygame.Surface
+        self.maze_img: pygame.Surface
+        self.game = game
         self.player = self.game.player
-        self.edge = 50
+        self.edge = 100
 
-    def game_running(self):
-        """Prototype to keep the window running until an event happens"""
-        running = True
-        process_keys = k.ProcessKeys()
-        while running:
+    def _screen_pos(self, entity: Entity, t: float) -> tuple[int, int]:
+        """Pixel position of an entity, sliding from its previous cell."""
+        x = entity.prev_x + (entity.x - entity.prev_x) * t
+        y = entity.prev_y + (entity.y - entity.prev_y) * t
+        return (int(x * self.edge), int(y * self.edge))
 
-            # process input
-            action = process_keys.handle_keys()
-            if action == "QUIT":
-                running = False
-            else:
-                self.player.next_direction = action
-
-            # print(f"Before: {self.player.x}, {self.player.y}")
-            self.game.turn()
-            # print(f"After: {self.player.x}, {self.player.y}")
-
-            # draw pacgums
-            self.draw_pacgum()
-            self.draw_super_pacgums()
-
-            # draws entities
-            self.draw_entities()
-
-            # draw hud
-            self.hud()
-
-            # draw entities onto the maze img
-            self.sp.spawn_sprite(self.entities, "pacman", (self.player.x*self.edge, self.player.y*self.edge))
-            mlx_wrapper.blit_img(self.entities, self.maze_img, (0, 0))
-
-            # refresh both the entities window and the main window
-            mlx_wrapper.clear_window(self.window)
-            mlx_wrapper.clear_window(self.entities)
-
-            # draw the maze onto the window
-            self.maze.draw_maze(self.maze_file)
-            self.engine.pixels = None
-
-            # blit the maze onto the window
-            mlx_wrapper.blit_img(self.maze_img, self.window, (0, 0))
-
-            # push the modifications to the surface
-            mlx_wrapper.update_window()
-
-            # sleep for 1/60 seconds (for 60 fps)
-            time.sleep(1/5)
-
-        # quit the window
-        mlx_wrapper.quit_window()
+    def draw_pacman(self, t: float) -> None:
+        """Draw Pac-Man facing its direction, at its sliding position."""
+        direction = self.game.player.current_direction
+        self.sp.spawn_pacman(self.entities, self._screen_pos(self.game.player,
+                                                             t), direction)
 
     def draw_pacgum(self):
         pacgums = self.game.level.pacgums
 
         for pacgum in pacgums:
             x, y = pacgum
-            self.sp.spawn_sprite(self.entities, "pacgum", (x*self.edge, y*self.edge))
+            self.sp.spawn_sprite(self.entities, "pacgum",
+                                 (x*self.edge, y*self.edge), None)
 
     def draw_super_pacgums(self):
         super_pacgum = self.game.level.super_pacgums
 
         for sp in super_pacgum:
             x, y = sp
-            self.sp.spawn_sprite(self.entities, "super_pacgum", (x*self.edge, y*self.edge))
+            self.sp.spawn_sprite(self.entities,
+                                 "super_pacgum", (x*self.edge, y*self.edge), None)
 
-    def draw_entities(self):
-        if self.game.ghosts[0].state == GhostState.NORMAL:
-            self.sp.spawn_sprite(self.entities, "pinky", (self.game.ghosts[0].x *self.edge, self.game.ghosts[0].y*self.edge))
-            self.sp.spawn_sprite(self.entities, "inky", (self.game.ghosts[1].x*self.edge, self.game.ghosts[1].y*self.edge))
-            self.sp.spawn_sprite(self.entities, "clyde", (self.game.ghosts[2].x *self.edge, self.game.ghosts[2].y*self.edge))
-            self.sp.spawn_sprite(self.entities, "blinky", (self.game.ghosts[3].x*self.edge, self.game.ghosts[3].y*self.edge))
-        if self.game.ghosts[0].state == GhostState.EDIBLE:
-            self.sp.spawn_sprite(self.entities, "blue", (self.game.ghosts[0].x *self.edge, self.game.ghosts[0].y*self.edge))
-            self.sp.spawn_sprite(self.entities, "blue", (self.game.ghosts[1].x*self.edge, self.game.ghosts[1].y*self.edge))
-            self.sp.spawn_sprite(self.entities, "blue", (self.game.ghosts[2].x *self.edge, self.game.ghosts[2].y*self.edge))
-            self.sp.spawn_sprite(self.entities, "blue", (self.game.ghosts[3].x*self.edge, self.game.ghosts[3].y*self.edge))
+    def draw_entities(self, t: float) -> None:
+        """Draw each ghost with its own sprite and state."""
+        state = self.game.state
+        if state is GameState.GAME_OVER or (
+                state is GameState.DYING
+                and self.game.death_timer < DEATH_TURNS):
+            return
+        for ghost in self.game.ghosts:
+            if ghost.state is GhostState.EATEN:
+                name = "eyes"
+            if ghost.state is GhostState.EDIBLE:
+                name = "blue"
+            if ghost.state is GhostState.NORMAL:
+                name = type(ghost).__name__.lower()
+            self.sp.spawn_sprite(self.entities, name,
+                                 self._screen_pos(ghost, t), ghost.current_direction)
 
     def hud(self):
-        self.sp.write_nbr(self.entities, (0, 0), str(self.game.score))
+        sprite_size = 64
+        lives_nbr = self.player.lives
+        self.sp.write_nbr(self.entities, (500, 100), str(self.game.score))
+        i = 0
+        mlx_wrapper.blit_img(self.sp.cheatmode, self.entities, (10, 10))
+        mlx_wrapper.blit_img(self.sp.cheatmode, self.entities, (10, 50))
+        mlx_wrapper.blit_img(self.sp.cheatmode, self.entities, (10, 90))
+        mlx_wrapper.blit_img(
+                        self.sp.cheats, self.entities,
+                        (5, (self.height - 868) // 2))
+        while i < lives_nbr:
+            self.sp.spawn_sprite(
+                self.entities, "pacman", (i * sprite_size, 100 * 15), None)
+            i += 1
 
-    def dummy_function_test(self):
-        """Calls the Renderer and the MazeDrawing"""
+    def draw(self, t: float = 0.0) -> None:
+        """Draw one frame of the game"""
+        if gamectx.state == WindowState.HIGHSCORES_VIEW:
+            mlx_wrapper.clear_window(self.window)
+            mlx_wrapper.blit_img(self.sp.highscore_view, self.window,
+                                 (self.menu_x, self.menu_y))
+        if gamectx.state == WindowState.HIGHSCORES_FILL:
+            mlx_wrapper.clear_window(self.window)
+            mlx_wrapper.blit_img(self.sp.highscore_fill, self.window,
+                                 (self.menu_x, self.menu_y))
+        if gamectx.state == WindowState.MENU:
+            mlx_wrapper.clear_window(self.window)
+            mlx_wrapper.blit_img(self.sp.menu, self.window,
+                                 (self.menu_x, self.menu_y))
+        if gamectx.state == WindowState.RULES:
+            mlx_wrapper.blit_img(self.sp.rules, self.window,
+                                 (self.menu_x, self.menu_y))
+        if gamectx.state == WindowState.GAME:
+            mlx_wrapper.clear_window(self.maze_img)
+            self.draw_pacgum()
+            self.draw_super_pacgums()
+            self.draw_entities(t)
+            self.hud()
+            self.draw_pacman(t)
+            mlx_wrapper.blit_img(self.entities, self.maze_img, (0, 0))
+            mlx_wrapper.clear_window(self.window)
+            mlx_wrapper.clear_window(self.entities)
+            self.maze.draw_maze(self.game.level.grid)
+            self.engine.pixels = None
+            mlx_wrapper.blit_img(self.maze_img, self.window, (0, 0))
+        mlx_wrapper.update_window()
+
+    def setup(self):
+        """Create the window, images and sprites"""
         mlx_wrapper.initialisation()
         self.window = mlx_wrapper.new_window(self.width, self.height)
         self.maze_img = mlx_wrapper.new_image(self.width, self.height)
         self.maze_file = self.game.level.grid
         self.engine = Renderer(self.width, self. height)
         self.sp = draw_sprites.HandleSprite(
-            self.engine.x_padding, self.engine.y_padding)
-        self.maze = maze_draw.MazeDrawing(self.engine, self.maze_img)
-        self.maze.draw_maze(self.maze_file)
+            self.engine.x_padding, self.engine.y_padding, self.edge)
+        self.maze = maze_draw.MazeDrawing(self.engine, self.maze_img, self.edge)
+        self.maze.draw_maze(self.game.level.grid)
         self.engine.pixels = None
         self.entities = mlx_wrapper.new_image(
             self.engine.width, self.engine.height)
-        self.game_running()
-
-
-pr = PrototypeRendering()
-pr.dummy_function_test()

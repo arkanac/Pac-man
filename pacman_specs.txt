@@ -1,0 +1,11 @@
+bouger pacman 8 a 10 cases par secondes
+
+1 frame == 1/60 eme de seconde
+
+ghost run slower 
+
+1.0 Function, refresh in the renderer for each time we need to render the frame (ok ca c'est bon en vrai)
+
+2.0 Function, key mapping with each arrows linked to Back-end function
+
+3.0 Function that gets each tick based movment and translate it to a real movement fluid (60 frames a sec maybe)
