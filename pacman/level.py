@@ -19,8 +19,8 @@ class Level:
                 coord = (x, y)
                 if coord not in self.super_pacgums and grid[y][x] != 15:
                     self.pacgums .add(coord)
-        x = (w // 2) - 1
-        y = (h // 2) - 1
+        x = (w // 2)
+        y = (h // 2)
         while grid[y][x] == 15:
             x += 1
         self.player_spawn = (x, y)
