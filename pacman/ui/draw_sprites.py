@@ -42,6 +42,8 @@ class HandleSprite():
 
         self.eyes = self.load_folder_sprite("pacman/ui/sprites/eyes")
         self.alphabet = self.load_folder_sprite("pacman/ui/font/Pacman_font")
+        self.higscore_alphabet = self.load_folder_sprite(
+            "pacman/ui/font/Pacman_font_big")
         self.dot = mlx_wrapper.load_sprite(dot_path)
         self.super_dot = mlx_wrapper.load_sprite(super_dot_path)
 
@@ -154,6 +156,18 @@ class HandleSprite():
             mlx_wrapper.blit_img(self.number[int(char)], surface, (x, y))
 
     def write(self, surface, pos: tuple[int, int], text: str):
+        x, y = pos
+        for i, letter in enumerate(text):
+            if letter.isalpha():
+                x += 60
+                index = ord(letter)
+                if index >= 97:
+                    index -= 97
+                else:
+                    index -= 65
+                mlx_wrapper.blit_img(self.alphabet[index], surface, (x, y))
+
+    def write_higscore(self, surface, pos: tuple[int, int], text: str):
         x, y = pos
         for i, letter in enumerate(text):
             if letter.isalpha():
