@@ -11,9 +11,7 @@ from typing import Any
 
 import commentjson
 
-MIN_SIZE = 7
-MAX_WIDTH = 20
-MAX_HEIGHT = 13
+MAZE_SIZE = 13
 MIN_TIME = 10
 MAX_TIME = 600
 MAX_LIVES = 5
@@ -34,8 +32,8 @@ class Rules:
 class LevelSpecs:
     """Size and time limit of one level."""
 
-    width: int = 13
-    height: int = 13
+    width: int = MAZE_SIZE
+    height: int = MAZE_SIZE
     level_max_time: int = 90
 
 
@@ -77,13 +75,14 @@ def read_rules(data: Any) -> Rules:
         warn("rules must be an object, using default rules")
         return Rules()
     return Rules(
-        lives=read_int(data, "lives", 3, 1, MAX_LIVES),
+        lives=read_int(data, "lives", Rules.lives, 1, MAX_LIVES),
         point_per_pacgum=read_int(
-            data, "point_per_pacgum", 10, 0, MAX_POINTS),
+            data, "point_per_pacgum", Rules.point_per_pacgum, 0, MAX_POINTS),
         point_per_super_pacgum=read_int(
-            data, "point_per_super_pacgum", 50, 0, MAX_POINTS),
+            data, "point_per_super_pacgum", Rules.point_per_super_pacgum,
+            0, MAX_POINTS),
         point_per_ghost=read_int(
-            data, "point_per_ghost", 200, 0, MAX_POINTS),
+            data, "point_per_ghost", Rules.point_per_ghost, 0, MAX_POINTS),
     )
 
 
@@ -98,10 +97,11 @@ def read_levels(data: Any) -> list[LevelSpecs]:
             warn(f"game_specs entry {item!r} is not an object, ignored")
             continue
         levels.append(LevelSpecs(
-            width=read_int(item, "width", 13, MIN_SIZE, MAX_WIDTH),
-            height=read_int(item, "height", 13, MIN_SIZE, MAX_HEIGHT),
-            level_max_time=read_int(
-                item, "level_max_time", 90, MIN_TIME, MAX_TIME),
+            width=read_int(item, "width", MAZE_SIZE, MAZE_SIZE, MAZE_SIZE),
+            height=read_int(item, "height", MAZE_SIZE, MAZE_SIZE, MAZE_SIZE),
+            level_max_time=read_int(item, "level_max_time",
+                                    LevelSpecs.level_max_time,
+                                    MIN_TIME, MAX_TIME),
         ))
     return levels or [LevelSpecs()]
 
