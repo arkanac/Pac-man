@@ -157,3 +157,9 @@ class PrototypeRendering():
         self.engine.pixels = None
         self.entities = mlx_wrapper.new_image(
             self.engine.width, self.engine.height)
+        
+        
+    def set_game(self, game: Game) -> None:
+        """Draw a new game from now on."""
+        self.game = game
+        self.player = game.player
