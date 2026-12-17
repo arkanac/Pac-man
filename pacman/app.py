@@ -66,7 +66,7 @@ class App:
                 gamectx.state = WindowState.HIGHSCORES_FILL
                 self.new_game()
                 return
-        self.renderer.draw(self.accumulator / TURN_DURATION)
+        self.renderer.draw(self.name_input, self.accumulator / TURN_DURATION)
 
     def _update_name_entry(self, action: KeyAction) -> None:
         """Apply a key to the name entry; save and go to the menu on submit."""
@@ -94,9 +94,10 @@ class App:
             previous = start
             action = self.keys.handle_keys()
             if gamectx.state in (WindowState.MENU, WindowState.RULES,
-                                 WindowState.HIGHSCORES_VIEW,
-                                 WindowState.HIGHSCORES_FILL):
-                self.renderer.draw()
+                                 WindowState.HIGHSCORES_VIEW):
+                self.renderer.draw(None)
+            if gamectx.state == WindowState.HIGHSCORES_FILL:
+                self.renderer.draw(self.name_input.name)
             if gamectx.state == WindowState.HIGHSCORES_FILL:
                 self._update_name_entry(action)
             if gamectx.state == WindowState.GAME:

@@ -116,10 +116,10 @@ class PrototypeRendering():
                 self.entities, "pacman", (i * sprite_size, 100 * 15), None)
             i += 1
 
-    def draw(self, t: float = 0.0) -> None:
+    def draw(self, name: str, t: float = 0.0) -> None:
         """Draw one frame of the game"""
         if gamectx.state == WindowState.PAUSE:
-            # mlx_wrapper.clear_window(self.window)
+            mlx_wrapper.clear_window(self.window)
             mlx_wrapper.blit_img(self.sp.pause_0, self.window,
                                  (self.menu_x, self.menu_y))
         if gamectx.state == WindowState.HIGHSCORES_VIEW:
@@ -130,6 +130,8 @@ class PrototypeRendering():
             mlx_wrapper.clear_window(self.window)
             mlx_wrapper.blit_img(self.sp.highscore_fill, self.window,
                                  (self.menu_x, self.menu_y))
+            if name is not None:
+                self.sp.write_highscore(self.window, (750, 700), name)
         if gamectx.state == WindowState.MENU:
             mlx_wrapper.clear_window(self.window)
             mlx_wrapper.blit_img(self.sp.menu, self.window,
