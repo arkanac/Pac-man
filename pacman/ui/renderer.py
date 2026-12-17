@@ -100,9 +100,14 @@ class PrototypeRendering():
         lives_nbr = self.player.lives
         self.sp.write_nbr(self.entities, (500, 100), str(self.game.score))
         i = 0
-        mlx_wrapper.blit_img(self.sp.cheatmode, self.entities, (10, 10))
-        mlx_wrapper.blit_img(self.sp.cheatmode, self.entities, (10, 50))
-        mlx_wrapper.blit_img(self.sp.cheatmode, self.entities, (10, 90))
+        if self.game.get_state_cheat(cheatcode="cheatmode"):
+            mlx_wrapper.blit_img(self.sp.cheatmode, self.entities, (10, 10))
+        if self.game.get_state_cheat(cheatcode="freeze"):
+            mlx_wrapper.blit_img(self.sp.freeze, self.entities, (10, 90))
+        if self.game.get_state_cheat(cheatcode="invincible"):
+            mlx_wrapper.blit_img(self.sp.invincible, self.entities, (10, 50))
+        if self.game.get_state_cheat(cheatcode="edible"):
+            mlx_wrapper.blit_img(self.sp.always, self.entities, (10, 130))
         mlx_wrapper.blit_img(
                         self.sp.cheats, self.entities,
                         (5, (self.height - 868) // 2))
@@ -113,6 +118,10 @@ class PrototypeRendering():
 
     def draw(self, t: float = 0.0) -> None:
         """Draw one frame of the game"""
+        if gamectx.state == WindowState.PAUSE:
+            # mlx_wrapper.clear_window(self.window)
+            mlx_wrapper.blit_img(self.sp.pause_0, self.window,
+                                 (self.menu_x, self.menu_y))
         if gamectx.state == WindowState.HIGHSCORES_VIEW:
             mlx_wrapper.clear_window(self.window)
             mlx_wrapper.blit_img(self.sp.highscore_view, self.window,

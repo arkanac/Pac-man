@@ -14,6 +14,7 @@ class WindowState(Enum):
     HIGHSCORES_FILL = 6
     VICTORY = 7
     GAMEOVER = 8
+    PAUSE = 9
 
 
 @dataclass
