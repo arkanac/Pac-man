@@ -57,7 +57,7 @@ class HandleSprite():
         self.png_size = 64
         self.super_pac_size = 30
 
-    def choose_sprite_direction(self, direction: Direction) -> list[int]:
+    def choose_sprite_direction(self, direction: Direction | None) -> int:
         if direction == Direction.E:
             return 0
         if direction == Direction.S:
@@ -68,7 +68,7 @@ class HandleSprite():
             return 6
         return 0
 
-    def choose_sprite_direction_pac(self, direction: Direction) -> list[int]:
+    def choose_sprite_direction_pac(self, direction: Direction) -> int:
         if direction == Direction.S:
             return 0
         if direction == Direction.W:
@@ -79,7 +79,8 @@ class HandleSprite():
             return 9
         return 0
 
-    def get_real_pos(self, pos: tuple[int, int], sprite_name: str) -> tuple[int, int]:
+    def get_real_pos(self, pos: tuple[int, int], sprite_name: str
+                     ) -> tuple[int, int]:
         x0, y0 = pos
         if sprite_name in ["blinky", "clyde", "inky", "pinky"]:
             size = self.png_size
@@ -92,8 +93,8 @@ class HandleSprite():
         x = (x0 + self.padding_x + self.edge_size // 2) - size // 2
         return (x, y)
 
-    def spawn_sprite(self, surface, sprite_name: str, pos: tuple[int, int], direction: Direction):
-
+    def spawn_sprite(self, surface, sprite_name: str, pos: tuple[int, int],
+                     direction: Direction | None) -> None:
         x0, y0 = pos
         x, y = self.get_real_pos((x0, y0), sprite_name)
         offset = 0

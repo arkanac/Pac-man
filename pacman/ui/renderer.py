@@ -116,7 +116,7 @@ class PrototypeRendering():
                 self.entities, "pacman", (i * sprite_size, 100 * 15), None)
             i += 1
 
-    def draw(self, t: float):
+    def draw(self, t: float = 0.0) -> None:
         """Draw one frame of the game"""
         if gamectx.state == WindowState.PAUSE:
             # mlx_wrapper.clear_window(self.window)
@@ -166,3 +166,9 @@ class PrototypeRendering():
         self.engine.pixels = None
         self.entities = mlx_wrapper.new_image(
             self.engine.width, self.engine.height)
+        
+        
+    def set_game(self, game: Game) -> None:
+        """Draw a new game from now on."""
+        self.game = game
+        self.player = game.player

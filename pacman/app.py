@@ -3,9 +3,15 @@ from .config import parse_config
 from .game import TURN_PER_SECOND, Game, GameState
 from .maze import Direction
 from .ui.renderer import PrototypeRendering
-from .ui.keys import ProcessKeys
+from .ui.keys import ProcessKeys, KeyAction
 from .ui.mlx_wrapper import quit_window
 from pacman.state import gamectx, WindowState
+from pacman.highscore import HighscoreBoard, NameInput
+
+
+FPS = 60
+FRAME_DURATION = 1 / FPS
+TURN_DURATION = 1 / TURN_PER_SECOND
 
 
 def handle_cheat(game: Game, action: str) -> None:
@@ -27,41 +33,77 @@ def handle_cheat(game: Game, action: str) -> None:
         game.player.add_life()
 
 
-def run(config_path: str) -> None:
+class App:
     """Run  the game loop"""
-    config = parse_config(config_path)
-    game = Game(config)
-    renderer = PrototypeRendering(game)
-    renderer.setup()
-    running = True
-    process_keys = ProcessKeys()
-    turn_duration = 1 / TURN_PER_SECOND
-    frame_duration = 1 / 60
-    accumulator = 0.0
-    previous = time.perf_counter()
-    while running:
-        start = time.perf_counter()
-        elapsed_frame = start - previous
-        previous = start
-        action = process_keys.handle_keys()
-        if gamectx.state in [WindowState.MENU, WindowState.RULES,
-                             WindowState.HIGHSCORES_VIEW, WindowState.PAUSE]:
-            renderer.draw(None)
-        if gamectx.state == WindowState.GAME:
-            accumulator += elapsed_frame
-            if isinstance(action, Direction):
-                game.player.set_direction(action)
-            elif action is not None:
-                handle_cheat(game, action)
-            while accumulator >= turn_duration and running:
-                accumulator -= turn_duration
-                game.turn()
-                if game.state in (GameState.GAME_OVER, GameState.VICTORY):
-                    gamectx.state = WindowState.HIGHSCORES_FILL
-            renderer.draw(accumulator / turn_duration)
-        elapsed = time.perf_counter() - start
-        if elapsed < frame_duration:
-            time.sleep(frame_duration - elapsed)
-        if action == "QUIT" or gamectx.state == WindowState.EXIT:
-            running = False
-    quit_window()
+    def __init__(self, config_path: str):
+        self.config = parse_config(config_path)
+        self.highscore = HighscoreBoard(self.config.highscore_filename)
+        self.highscore.load()
+        self.game = Game(self.config)
+        self.renderer = PrototypeRendering(self.game)
+        self.renderer.setup()
+        self.keys = ProcessKeys()
+        self.accumulator = 0.0
+        self.name_input: NameInput | None = None
+
+    def new_game(self):
+        self.game = Game(self.config)
+        self.renderer.set_game(self.game)
+        self.accumulator = 0.0
+
+    def _update_game(self, action: KeyAction, dt: float) -> None:
+        """Apply keys, play the turns that are due, then draw the game."""
+        self.accumulator += dt
+        if isinstance(action, Direction):
+            self.game.player.set_direction(action)
+        elif isinstance(action, str):
+            handle_cheat(self.game, action)
+        while self.accumulator >= TURN_DURATION:
+            self.accumulator -= TURN_DURATION
+            self.game.turn()
+            if self.game.state in (GameState.GAME_OVER, GameState.VICTORY):
+                self.name_input = NameInput(self.game.score)
+                gamectx.state = WindowState.HIGHSCORES_FILL
+                self.new_game()
+                return
+        self.renderer.draw(self.accumulator / TURN_DURATION)
+
+    def _update_name_entry(self, action: KeyAction) -> None:
+        """Apply a key to the name entry; save and go to the menu on submit."""
+        if self.name_input is None:
+            return
+        if isinstance(action, tuple):
+            self.name_input.add_char(action[1])
+        elif action == "BACKSPACE":
+            self.name_input.backspace()
+        elif action == "SUBMIT":
+            entry = self.name_input.submit()
+            if entry is not None:
+                self.highscore.add(entry)
+                self.highscore.save()
+                self.name_input = None
+                gamectx.state = WindowState.MENU
+
+    def run(self) -> None:
+        """Run the main loop until the player quits."""
+        running = True
+        previous = time.perf_counter()
+        while running:
+            start = time.perf_counter()
+            dt = start - previous
+            previous = start
+            action = self.keys.handle_keys()
+            if gamectx.state in (WindowState.MENU, WindowState.RULES,
+                                 WindowState.HIGHSCORES_VIEW,
+                                 WindowState.HIGHSCORES_FILL):
+                self.renderer.draw()
+            if gamectx.state == WindowState.HIGHSCORES_FILL:
+                self._update_name_entry(action)
+            if gamectx.state == WindowState.GAME:
+                self._update_game(action, dt)
+            elapsed = time.perf_counter() - start
+            if elapsed < FRAME_DURATION:
+                time.sleep(FRAME_DURATION - elapsed)
+            if action == "QUIT" or gamectx.state == WindowState.EXIT:
+                running = False
+        quit_window()
