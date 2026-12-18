@@ -9,6 +9,7 @@ class Level:
     def __init__(self, grid: list[list[int]], max_time: int) -> None:
         """Build pacgums and spawn points from the maze grid."""
         self.grid = grid
+        self.level = 0
         h = len(grid)
         w = len(grid[0])
         self.super_pacgums: set[tuple[int, int]] = {(0, 0), (w-1, 0),

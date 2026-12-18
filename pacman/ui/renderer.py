@@ -99,6 +99,8 @@ class PrototypeRendering():
         sprite_size = 64
         lives_nbr = self.player.lives
         self.sp.write_nbr(self.entities, (500, 100), str(self.game.score))
+        self.sp.write_highscore(self.entities, (1100, 110), "TIME")
+        self.sp.write_nbr(self.entities, (1500, 100), str(self.game.time_left))
         i = 0
         if self.game.get_state_cheat(cheatcode="cheatmode"):
             mlx_wrapper.blit_img(self.sp.cheatmode, self.entities, (10, 10))
@@ -116,28 +118,45 @@ class PrototypeRendering():
                 self.entities, "pacman", (i * sprite_size, 100 * 15), None)
             i += 1
 
-    def draw(self, t: float = 0.0) -> None:
+    def draw_highscores(self, entry: list[tuple[str, int]]) -> None:
+        x_start_score = 1300
+        x_start_name = 590
+        y_start_score = 340
+        y_start_name = 350
+        for highscore in entry:
+            y_start_name += 120
+            y_start_score += 120
+            start_score = x_start_score, y_start_score
+            start_name = x_start_name, y_start_name
+            self.sp.write_nbr(self.window,
+                              start_score, str(highscore.score))
+            self.sp.write_highscore(self.window, start_name,
+                                    highscore.name)
+
+    def draw(self, name: str | list, t: float = 0.0) -> None:
         """Draw one frame of the game"""
         if gamectx.state == WindowState.PAUSE:
-            # mlx_wrapper.clear_window(self.window)
             mlx_wrapper.blit_img(self.sp.pause_0, self.window,
                                  (self.menu_x, self.menu_y))
-        if gamectx.state == WindowState.HIGHSCORES_VIEW:
+        elif gamectx.state == WindowState.HIGHSCORES_VIEW:
             mlx_wrapper.clear_window(self.window)
             mlx_wrapper.blit_img(self.sp.highscore_view, self.window,
                                  (self.menu_x, self.menu_y))
-        if gamectx.state == WindowState.HIGHSCORES_FILL:
+            self.draw_highscores(name)
+        elif gamectx.state == WindowState.HIGHSCORES_FILL:
             mlx_wrapper.clear_window(self.window)
             mlx_wrapper.blit_img(self.sp.highscore_fill, self.window,
                                  (self.menu_x, self.menu_y))
-        if gamectx.state == WindowState.MENU:
+            if name is not None:
+                self.sp.write_highscore(self.window, (750, 700), name)
+        elif gamectx.state == WindowState.MENU:
             mlx_wrapper.clear_window(self.window)
             mlx_wrapper.blit_img(self.sp.menu, self.window,
                                  (self.menu_x, self.menu_y))
-        if gamectx.state == WindowState.RULES:
+        elif gamectx.state == WindowState.RULES:
             mlx_wrapper.blit_img(self.sp.rules, self.window,
                                  (self.menu_x, self.menu_y))
-        if gamectx.state == WindowState.GAME:
+        elif gamectx.state == WindowState.GAME:
             mlx_wrapper.clear_window(self.maze_img)
             self.draw_pacgum()
             self.draw_super_pacgums()

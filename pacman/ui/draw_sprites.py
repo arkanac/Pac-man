@@ -168,14 +168,15 @@ class HandleSprite():
                     index -= 65
                 mlx_wrapper.blit_img(self.alphabet[index], surface, (x, y))
 
-    def write_higscore(self, surface, pos: tuple[int, int], text: str):
+    def write_highscore(self, surface, pos: tuple[int, int], text: str):
         x, y = pos
         for i, letter in enumerate(text):
             if letter.isalpha():
-                x += 60
+                x += 65
                 index = ord(letter)
                 if index >= 97:
                     index -= 97
                 else:
                     index -= 65
-                mlx_wrapper.blit_img(self.alphabet[index], surface, (x, y))
+                mlx_wrapper.blit_img(self.higscore_alphabet[index],
+                                     surface, (x, y))

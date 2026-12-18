@@ -109,7 +109,7 @@ class ProcessKeys:
                 continue
             if key == "KEY_SPACE" and screen == WindowState.GAME:
                 gamectx.state = WindowState.PAUSE
-            if key == "KEY_SPACE" and screen == WindowState.PAUSE:
+            elif key == "KEY_SPACE" and screen == WindowState.PAUSE:
                 gamectx.state = WindowState.GAME
             if key is None:
                 continue
